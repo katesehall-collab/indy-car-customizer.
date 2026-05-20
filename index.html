@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Indy 500 Livery Customizer</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Anton&family=Oswald:wght@400;700&family=Rajdhani:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background: #0f1115;
+        color: white;
+        font-family: Arial, sans-serif;
+        overflow: hidden;
+    }
+
+    .app {
+        display: flex;
+        height: 100vh;
+        width: 100vw;
+    }
+
+    .sidebar {
+        width: 360px;
+        background: #171a21;
+        border-right: 1px solid #2b2f38;
+        padding: 20px;
+        overflow-y: auto;
+    }
+
+    .sidebar h1 {
+        margin-top: 0;
+        font-size: 26px;
+        letter-spacing: 1px;
+    }
+
+    .panel {
+        margin-bottom: 22px;
+        padding: 16px;
+        border-radius: 14px;
+        background: #1f2430;
+        border: 1px solid #303646;
+    }
+
+    .panel h2 {
+        margin-top: 0;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    label {
+        display: block;
+        margin-top: 12px;
+        margin-bottom: 6px;
+        font-size: 13px;
+        opacity: 0.85;
+    }
+
+    select,
+    input,
+    button,
+    textarea {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: none;
+        background: #2a3040;
+        color: white;
+        font-size: 14px;
+    }
+
+    button {
+        cursor: pointer;
+        transition: 0.2s ease;
+        font-weight: bold;
+    }
+
+    button:hover {
+        transform: translateY(-1px);
+        opacity: 0.92;
+    }
+
+    .save-btn {
+        background: #00b894;
+    }
+
+    .reset-btn {
+        background: #d63031;
+        margin-top: 10px;
+    }
+
+    .viewport {
+        flex: 1;
+        position: relative;
+        overflow: auto;
+        background:
+            radial-gradient(circle at top, #232833 0%, #101217 70%);
+    }
+
+    .svg-wrap {
+        min-width: 1200px;
+        min-height: 900px;
+        padding: 40px;
+    }
+
+    svg {
+        width: 100%;
+        height: auto;
+    }
+
+    .zone {
+        cursor: pointer;
+        transition: 0.2s ease;
+        stroke: rgba(255,255,255,0.15);
+        stroke-width: 2;
+    }
+
+    .zone:hover {
+        filter: brightness(1.15);
+        stroke: white;
+    }
+
+    .selected-zone {
+        stroke: #00d2ff !important;
+        stroke-width: 4 !important;
+    }
+
+    .logo-text {
+        pointer-events: none;
+        font-weight: bold;
+        text-anchor: middle;
+        fill: white;
+        font-size: 20px;
+    }
+
+    .instructions {
+        font-size: 13px;
+        line-height: 1.5;
+        opacity: 0.8;
+    }
+
+    .zone-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .chip {
+        padding: 6px 10px;
+        background: #2a3040;
+        border-radius: 20px;
+        font-size: 12px;
+        border: 1px solid #394155;
+    }
+
+    .color-row {
+        display: flex;
+        gap: 10px;
+    }
+
+    .drop-area {
+        border: 2px dashed #4b5672;
+        padding: 16px;
+        text-align: center;
+        border-radius: 12px;
+        margin-top: 12px;
+        transition: 0.2s;
+    }
+
+    .drop-area.dragover {
+        border-color: #00d2ff;
+        background: rgba(0,210,255,0.1);
+    }
+
+    .brand-preview {
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .brand-preview img {
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+        background: white;
+        border-radius: 8px;
+        padding: 4px;
+    }
+
+    .footer-note {
+        font-size: 11px;
+        opacity: 0.55;
+        margin-top: 16px;
+    }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+    <div class="sidebar">
+
+        <h1>🏁 Indy 500 Livery Customizer</h1>
+
+        <div class="panel">
+            <h2>Selected Zone</h2>
+            <div id="selectedZoneText">Click a car zone</div>
+
+            <div class="zone-list">
+                <div class="chip">Nose</div>
+                <div class="chip">Sidepods</div>
+                <div class="chip">Front Wing</div>
+                <div class="chip">Rear Wing</div>
+                <div class="chip">Engine Cover</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Sponsor Brand</h2>
+
+            <label>Choose Sponsor</label>
+            <select id="brandSelect">
+                <option value="Target">Target</option>
+                <option value="Nike">Nike</option>
+                <option value="Red Bull">Red Bull</option>
+                <option value="DHL">DHL</option>
+                <option value="Home Depot">Home Depot</option>
+                <option value="Starbucks">Starbucks</option>
+                <option value="Monster">Monster</option>
+                <option value="FedEx">FedEx</option>
+                <option value="Custom">Custom Upload</option>
+            </select>
+
+            <label>Primary Color</label>
+            <input type="color" id="primaryColor" value="#ff0000">
+
+            <label>Secondary Color</label>
+            <input type="color" id="secondaryColor" value="#ffffff">
+
+            <label>Logo Text</label>
+            <input type="text" id="logoText" value="TARGET">
+
+            <button id="applyBtn" style="margin-top:14px;background:#0984e3;">
+                Apply To Selected Zone
+            </button>
+
+            <div class="drop-area" id="dropArea">
+                Drag & Drop Brand Logo Here
+            </div>
+
+            <input type="file" id="logoUpload" accept="image/*" style="margin-top:12px;">
+
+            <div class="brand-preview" id="brandPreview"></div>
+
+        </div>
+
+        <div class="panel">
+            <h2>Car Details</h2>
+
+            <label>Driver Number</label>
+            <input type="number" id="driverNumber" value="27">
+
+            <label>Number Font</label>
+            <select id="fontSelect">
+                <option value="Orbitron">Orbitron</option>
+                <option value="Anton">Anton</option>
+                <option value="Oswald">Oswald</option>
+                <option value="Rajdhani">Rajdhani</option>
+            </select>
+
+            <label>Main Body Paint</label>
+            <input type="color" id="bodyColor" value="#dfe6e9">
+        </div>
+
+        <div class="panel">
+            <h2>Export</h2>
+
+            <button class="save-btn" id="saveBtn">
+                Save Design PNG
+            </button>
+
+            <button class="reset-btn" id="resetBtn">
+                Reset Design
+            </button>
+
+            <div class="footer-note">
+                Everything is self-contained in this file.<br>
+                You can add unlimited sponsor concepts and uploaded logos.
+            </div>
+        </div>
+
+        <div class="panel instructions">
+            <h2>Instructions</h2>
+            1. Click a car zone.<br><br>
+            2. Choose a sponsor or upload your own logo.<br><br>
+            3. Apply colors and branding.<br><br>
+            4. Customize number/font/body paint.<br><br>
+            5. Export your livery as a PNG.
+        </div>
+
+    </div>
+
+    <div class="viewport">
+        <div class="svg-wrap">
+
+            <svg id="carSVG" viewBox="0 0 1400 900">
+
+                <!-- TOP VIEW -->
+                <text x="350" y="40" fill="white" font-size="26">
+                    TOP VIEW
+                </text>
+
+                <!-- Rear Wing -->
+                <rect id="top-rear-wing"
+                      class="zone"
+                      x="250"
+                      y="100"
+                      width="200"
+                      height="30"
+                      fill="#999"/>
+
+                <!-- Engine Cover -->
+                <rect id="top-engine"
+                      class="zone"
+                      x="290"
+                      y="130"
+                      width="120"
+                      height="260"
+                      rx="30"
+                      fill="#cfcfcf"/>
+
+                <!-- Sidepods -->
+                <rect id="top-left-sidepod"
+                      class="zone"
+                      x="210"
+                      y="220"
+                      width="80"
+                      height="120"
+                      rx="20"
+                      fill="#b0b0b0"/>
+
+                <rect id="top-right-sidepod"
+                      class="zone"
+                      x="410"
+                      y="220"
+                      width="80"
+                      height="120"
+                      rx="20"
+                      fill="#b0b0b0"/>
+
+                <!-- Cockpit -->
+                <ellipse cx="350" cy="240" rx="35" ry="60" fill="#111"/>
+
+                <!-- Nose -->
+                <polygon id="top-nose"
+                         class="zone"
+                         points="320,390 380,390 410,650 290,650"
+                         fill="#ddd"/>
+
+                <!-- Front Wing -->
+                <rect id="top-front-wing"
+                      class="zone"
+                      x="220"
+                      y="650"
+                      width="260"
+                      height="30"
+                      fill="#888"/>
+
+                <!-- Number -->
+                <text id="top-number"
+                      x="350"
+                      y="330"
+                      fill="black"
+                      font-size="52"
+                      text-anchor="middle"
+                      font-family="Orbitron"
+                      font-weight="bold">
+                      27
+                </text>
+
+                <!-- SIDE VIEW -->
+                <text x="850" y="40" fill="white" font-size="26">
+                    SIDE VIEW
+                </text>
+
+                <!-- Side Rear Wing -->
+                <rect id="side-rear-wing"
+                      class="zone"
+                      x="1080"
+                      y="170"
+                      width="80"
+                      height="30"
+                      fill="#999"/>
+
+                <!-- Main Body -->
+                <path id="side-body"
+                      class="zone"
+                      d="M820 300
+                         C860 210, 1050 180, 1130 260
+                         L1180 300
+                         L1160 350
+                         L880 350
+                         L830 330 Z"
+                      fill="#dfe6e9"/>
+
+                <!-- Sidepod -->
+                <rect id="side-sidepod"
+                      class="zone"
+                      x="960"
+                      y="280"
+                      width="150"
+                      height="60"
+                      rx="20"
+                      fill="#bbb"/>
+
+                <!-- Nose -->
+                <polygon id="side-nose"
+                         class="zone"
+                         points="780,320 850,310 860,340 790,350"
+                         fill="#ddd"/>
+
+                <!-- Front Wing -->
+                <rect id="side-front-wing"
+                      class="zone"
+                      x="720"
+                      y="320"
+                      width="60"
+                      height="12"
+                      fill="#888"/>
+
+                <!-- Wheels -->
+                <circle cx="900" cy="380" r="45" fill="#111"/>
+                <circle cx="1100" cy="380" r="45" fill="#111"/>
+
+                <!-- Number -->
+                <text id="side-number"
+                      x="1010"
+                      y="270"
+                      fill="black"
+                      font-size="48"
+                      text-anchor="middle"
+                      font-family="Orbitron"
+                      font-weight="bold">
+                      27
+                </text>
+
+            </svg>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+
+const brandData = {
+    "Target": {
+        primary: "#cc0000",
+        secondary: "#ffffff",
+        text: "TARGET"
+    },
+    "Nike": {
+        primary: "#111111",
+        secondary: "#ffffff",
+        text: "NIKE"
+    },
+    "Red Bull": {
+        primary: "#001489",
+        secondary: "#d50032",
+        text: "RED BULL"
+    },
+    "DHL": {
+        primary: "#ffcc00",
+        secondary: "#d40511",
+        text: "DHL"
+    },
+    "Home Depot": {
+        primary: "#f96302",
+        secondary: "#ffffff",
+        text: "HOME DEPOT"
+    },
+    "Starbucks": {
+        primary: "#006241",
+        secondary: "#ffffff",
+        text: "STARBUCKS"
+    },
+    "Monster": {
+        primary: "#6cc24a",
+        secondary: "#111111",
+        text: "MONSTER"
+    },
+    "FedEx": {
+        primary: "#4d148c",
+        secondary: "#ff6600",
+        text: "FEDEX"
+    }
+};
+
+let selectedZone = null;
+let uploadedLogo = null;
+
+const zones = document.querySelectorAll('.zone');
+
+zones.forEach(zone => {
+    zone.addEventListener('click', () => {
+
+        zones.forEach(z => z.classList.remove('selected-zone'));
+
+        selectedZone = zone;
+        zone.classList.add('selected-zone');
+
+        document.getElementById('selectedZoneText').innerText =
+            zone.id.replaceAll('-', ' ').toUpperCase();
+    });
+});
+
+const brandSelect = document.getElementById('brandSelect');
+
+brandSelect.addEventListener('change', () => {
+
+    const brand = brandData[brandSelect.value];
+
+    if (brand) {
+        document.getElementById('primaryColor').value = brand.primary;
+        document.getElementById('secondaryColor').value = brand.secondary;
+        document.getElementById('logoText').value = brand.text;
+    }
+});
+
+document.getElementById('applyBtn').addEventListener('click', () => {
+
+    if (!selectedZone) {
+        alert("Select a car zone first.");
+        return;
+    }
+
+    const primary = document.getElementById('primaryColor').value;
+    const secondary = document.getElementById('secondaryColor').value;
+    const logoText = document.getElementById('logoText').value;
+
+    selectedZone.setAttribute('fill', primary);
+
+    const bbox = selectedZone.getBBox();
+
+    const existing = document.getElementById("logo-" + selectedZone.id);
+
+    if (existing) existing.remove();
+
+    if (uploadedLogo) {
+
+        const img = document.createElementNS("http://www.w3.org/2000/svg", "image");
+
+        img.setAttribute("id", "logo-" + selectedZone.id);
+        img.setAttribute("href", uploadedLogo);
+        img.setAttribute("x", bbox.x + bbox.width / 2 - 30);
+        img.setAttribute("y", bbox.y + bbox.height / 2 - 30);
+        img.setAttribute("width", 60);
+        img.setAttribute("height", 60);
+
+        document.getElementById("carSVG").appendChild(img);
+
+    } else {
+
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+
+        text.setAttribute("id", "logo-" + selectedZone.id);
+        text.setAttribute("x", bbox.x + bbox.width / 2);
+        text.setAttribute("y", bbox.y + bbox.height / 2);
+        text.setAttribute("class", "logo-text");
+        text.setAttribute("fill", secondary);
+
+        text.textContent = logoText;
+
+        document.getElementById("carSVG").appendChild(text);
+    }
+});
+
+document.getElementById('bodyColor').addEventListener('input', (e) => {
+
+    const color = e.target.value;
+
+    const bodyParts = [
+        'top-engine',
+        'top-nose',
+        'side-body',
+        'side-nose'
+    ];
+
+    bodyParts.forEach(id => {
+        document.getElementById(id).setAttribute('fill', color);
+    });
+});
+
+document.getElementById('driverNumber').addEventListener('input', updateNumbers);
+document.getElementById('fontSelect').addEventListener('change', updateNumbers);
+
+function updateNumbers() {
+
+    const num = document.getElementById('driverNumber').value;
+    const font = document.getElementById('fontSelect').value;
+
+    ['top-number', 'side-number'].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = num;
+        el.setAttribute('font-family', font);
+    });
+}
+
+document.getElementById('saveBtn').addEventListener('click', async () => {
+
+    const canvas = await html2canvas(document.querySelector('.viewport'));
+
+    const link = document.createElement('a');
+    link.download = 'indy500-livery.png';
+    link.href = canvas.toDataURL();
+
+    link.click();
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+    location.reload();
+});
+
+const dropArea = document.getElementById('dropArea');
+
+dropArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropArea.classList.add('dragover');
+});
+
+dropArea.addEventListener('dragleave', () => {
+    dropArea.classList.remove('dragover');
+});
+
+dropArea.addEventListener('drop', (e) => {
+
+    e.preventDefault();
+    dropArea.classList.remove('dragover');
+
+    const file = e.dataTransfer.files[0];
+
+    loadCustomLogo(file);
+});
+
+document.getElementById('logoUpload').addEventListener('change', (e) => {
+    loadCustomLogo(e.target.files[0]);
+});
+
+function loadCustomLogo(file) {
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = (event) => {
+
+        uploadedLogo = event.target.result;
+
+        const preview = document.getElementById('brandPreview');
+
+        preview.innerHTML = `
+            <img src="${uploadedLogo}">
+            <div>Custom logo ready</div>
+        `;
+    };
+
+    reader.readAsDataURL(file);
+}
+
+updateNumbers();
+
+</script>
+
+</body>
+</html>
